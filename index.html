@@ -2,99 +2,691 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>雙北 50 家非連鎖診所</title>
   <style>
-    :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;color:#0f172a;background:#f4f6f9}
-    *{box-sizing:border-box}body{margin:0;font-size:14px}header{position:sticky;top:0;background:#f4f6f9;padding:16px;z-index:2}
-    h1{font-size:21px;margin:0 0 12px}.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:white;border:1px solid #e2e8f0;border-radius:10px;padding:12px}
-    input,select,button{font:inherit;padding:7px 10px;border:1px solid #cbd5e1;border-radius:7px;background:white}input[type=search]{min-width:min(300px,100%)}
-    main{padding:0 16px 32px}.count{color:#475569;margin:10px 0}.table-wrap{overflow:auto;background:white;border:1px solid #e2e8f0;border-radius:10px}
-    table{width:100%;border-collapse:collapse;min-width:1050px;font-size:13px}th,td{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid #e2e8f0}
-    th{position:sticky;top:121px;background:#f8fafc;white-space:nowrap}a{color:#0369a1}small{color:#64748b}.status{display:inline-block;padding:2px 7px;border-radius:99px;background:#f0fdfa;color:#0f766e}
-    @media(max-width:700px){header{padding:12px}main{padding:0 10px 24px}th{top:160px}}
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #e2e8f0;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --kw-sub: #1d4ed8;
+      --kw-sub-bg: #eff6ff;
+      --kw-age: #6d28d9;
+      --kw-age-bg: #f5f3ff;
+      --kw-exo: #047857;
+      --kw-exo-bg: #ecfdf5;
+      --kw-reg: #c2410c;
+      --kw-reg-bg: #fff7ed;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --hosp: #0369a1;
+      --hosp-bg: #e0f2fe;
+      --sticky-h: 132px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.4;
+      font-size: 11.5px;
+    }
+    .wrap { max-width: 1860px; margin: 0 auto; }
+    main { padding: 0 18px 40px; }
+
+    .sticky-top {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg);
+      padding: 10px 0 8px;
+    }
+    .top-title {
+      display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px;
+      margin-bottom: 6px;
+    }
+    .top-title h1 {
+      margin: 0; font-size: 16px; font-weight: 700; color: #0f172a;
+      cursor: pointer; user-select: none;
+    }
+    .top-title h1:hover { color: var(--accent); text-decoration: underline; }
+    .weight-note { font-size: 11px; color: #475569; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 12px;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; }
+    .filters { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .kw-box {
+      display: flex; flex-wrap: wrap; gap: 5px; align-items: center;
+      background: #f8fafc; border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px;
+    }
+    .kw-check {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600;
+      cursor: pointer; padding: 2px 6px; border-radius: 6px; background: #fff; border: 1px solid var(--line);
+    }
+    .logic-toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+    .logic-toggle button { border: 0; background: #fff; padding: 3px 8px; font-size: 11px; font-weight: 700; cursor: pointer; color: var(--muted); }
+    .logic-toggle button.active { background: #0f172a; color: #fff; }
+    input[type="search"], select { border: 1px solid var(--line); border-radius: 7px; padding: 4px 8px; font-size: 11px; background: #fff; color: var(--ink); }
+    input[type="search"] { min-width: 170px; }
+    .btn { border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 4px 9px; border-radius: 7px; font-size: 11px; cursor: pointer; font-weight: 500; }
+    .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn.save-as { background: #1d4ed8; color: #fff; border-color: #1d4ed8; font-weight: 600; }
+    .btn.danger { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; font-weight: 600; }
+    .btn.active-view { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .meta-bar { margin-top: 6px; font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+    .save-badge { color: var(--accent); font-weight: 600; }
+
+    .table-panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+      overflow-x: clip;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    th, td { padding: 6px 7px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    thead th {
+      position: sticky;
+      top: var(--sticky-h);
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 600;
+      white-space: nowrap;
+      z-index: 25;
+      box-shadow: inset 0 1px 0 var(--line), inset 0 -1px 0 var(--line), 0 3px 6px rgba(15,23,42,0.05);
+    }
+    thead th:first-child { border-top-left-radius: 10px; }
+    thead th:last-child { border-top-right-radius: 10px; }
+    tr.drag-over td { border-top: 2px solid var(--accent); background: #f0fdfa; }
+    tr.picked td { background: #f0fdfa; }
+
+    .th-clinic { position: relative; display: inline-flex; align-items: center; gap: 5px; }
+    .clinic-dd-btn {
+      border: 1px solid #cbd5e1; background: #fff; color: #334155;
+      border-radius: 5px; padding: 1px 6px; font-size: 10.5px; cursor: pointer; font-weight: 600;
+    }
+    .clinic-dd-menu {
+      display: none; position: fixed; z-index: 999; width: 280px; max-height: 360px;
+      background: #fff; border: 1px solid #cbd5e1; border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(15,23,42,0.16); padding: 6px; text-align: left;
+    }
+    .clinic-dd-menu.open { display: flex; flex-direction: column; }
+    .clinic-dd-list { overflow-y: auto; max-height: 270px; display: flex; flex-direction: column; gap: 2px; }
+    .clinic-dd-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 4px 6px; border-radius: 5px; font-size: 11px; color: #0f172a;
+    }
+    .clinic-dd-item:hover { background: #f1f5f9; }
+    .clinic-dd-item label { display: flex; align-items: center; gap: 6px; cursor: pointer; flex: 1; }
+    .clinic-dd-footer {
+      border-top: 1px solid var(--line); padding-top: 6px; margin-top: 6px;
+      display: flex; gap: 5px; justify-content: space-between;
+    }
+
+    .drag-handle { cursor: grab; color: #64748b; user-select: none; margin-right: 3px; font-weight: 700; }
+    .order-btns { display: inline-flex; gap: 2px; align-items: center; white-space: nowrap; }
+    .mini-btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; border-radius: 4px; padding: 0 5px; font-size: 10px; cursor: pointer; }
+    .doc-cell { min-width: 85px; font-weight: 600; color: #0f172a; white-space: nowrap; }
+    .team-cell { min-width: 120px; color: #334155; font-size: 10.5px; }
+    .hosp-yes { background: var(--hosp-bg); color: var(--hosp); padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 600; display: inline-block; white-space: nowrap; }
+    .hosp-no { background: #f1f5f9; color: #64748b; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 500; display: inline-block; white-space: nowrap; }
+    .hosp-note { display: block; font-size: 10px; color: #475569; margin-top: 2px; max-width: 190px; }
+    .kw-pills { display: flex; flex-wrap: wrap; gap: 3px; min-width: 180px; }
+    .pill { display: inline-flex; align-items: center; gap: 2px; padding: 1px 5px; border-radius: 5px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .pill-exo { background: var(--kw-exo-bg); color: var(--kw-exo); border: 1px solid #a7f3d0; }
+    .pill-reg { background: var(--kw-reg-bg); color: var(--kw-reg); border: 1px solid #fed7aa; }
+    .pill-age { background: var(--kw-age-bg); color: var(--kw-age); border: 1px solid #ddd6fe; }
+    .pill-sub { background: var(--kw-sub-bg); color: var(--kw-sub); border: 1px solid #bfdbfe; }
+    .pill-off { background: #f8fafc; color: #cbd5e1; border: 1px dashed #e2e8f0; text-decoration: line-through; font-weight: 400; }
+    .score-chip { display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 700; white-space: nowrap; background: #0f766e; color: #fff; }
+    .exo-clear { background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 600; display: inline-block; }
+    .exo-undisclosed { background: var(--warn-bg); color: var(--warn); padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 600; display: inline-block; }
+    .exo-none { background: #f1f5f9; color: #475569; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 600; display: inline-block; }
+    a { color: #0369a1; text-decoration: none; word-break: break-all; }
+    @media print {
+      .sticky-top, .no-print, .clinic-dd-menu { display: none !important; }
+      body { background: #fff; font-size: 9.5px; }
+      thead th { position: static; box-shadow: none; }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <h1>雙北 50 家非連鎖診所</h1>
-    <div class="controls">
-      <input id="search" type="search" placeholder="搜尋診所、醫師、地區、療程…">
-      <select id="city"><option value="">全部區域</option><option>台北</option><option>新北</option></select>
-      <select id="status"><option value="">全部外泌體來源</option><option value="CLEAR">明確來源／認證／自研</option><option value="UNDISCLOSED">官網未揭露品牌</option><option value="NONE">非外泌體主打／PRP 為主</option></select>
+  <main class="wrap">
+    <div class="sticky-top" id="stickyTop">
+      <div class="top-title">
+        <h1 id="topTitleBtn" title="點擊回到首頁置頂">雙北 50 家非連鎖診所</h1>
+        <span class="weight-note">10 分制權重：外泌體 3.5・再生 2.6・抗老 1.7・亞健康 0.9・來源明確 +1.3（最高 10.0）</span>
+      </div>
+      <section class="panel">
+        <div class="controls">
+          <div class="kw-box">
+            <span style="font-size:11.5px;font-weight:700;color:#334155;">關鍵字篩選：</span>
+            <label class="kw-check"><input type="checkbox" id="chkExo" checked> 外泌體 (3.5)</label>
+            <label class="kw-check"><input type="checkbox" id="chkReg" checked> 再生 (2.6)</label>
+            <label class="kw-check"><input type="checkbox" id="chkAge" checked> 抗老 (1.7)</label>
+            <label class="kw-check"><input type="checkbox" id="chkSub" checked> 亞健康 (0.9)</label>
+            <div class="logic-toggle">
+              <button type="button" id="btnOr" class="active">OR</button>
+              <button type="button" id="btnAnd">AND</button>
+            </div>
+          </div>
+          <div class="filters">
+            <button class="btn active-view" id="viewActiveBtn">名單中 (<span id="activeCount">50</span>)</button>
+            <button class="btn primary" id="toggleCollapseBtn">收合至前 10 家</button>
+            <button class="btn" id="viewDeletedBtn">已刪除 (<span id="deletedCount">0</span>)</button>
+            <button class="btn danger" id="bulkDelBtn">刪除勾選</button>
+            <button class="btn" id="restoreAllBtn">一鍵回復</button>
+            <button class="btn" id="clearStorageBtn" title="清除瀏覽器記憶並回到預設 50 家">清除記憶</button>
+            <button class="btn" id="sortBdBtn">依 BD 權重排序</button>
+            <button class="btn" id="resetOrderBtn">依原編號排序</button>
+            <select id="hospFilter">
+              <option value="ALL">全部醫院關聯</option>
+              <option value="YES">有醫院背景／牽扯</option>
+              <option value="NO">未見明確醫院關聯</option>
+            </select>
+            <select id="regionFilter">
+              <option value="ALL">全部區域</option>
+              <option value="台北">台北市</option>
+              <option value="新北">新北市</option>
+            </select>
+            <select id="exoFilter">
+              <option value="ALL">全部來源狀態</option>
+              <option value="CLEAR">明確來源／認證／自研</option>
+              <option value="UNDISCLOSED">官網未揭露特定品牌</option>
+              <option value="NONE">非外泌體主打／PRP為主</option>
+            </select>
+            <input type="search" id="searchInput" placeholder="搜尋診所、院長、主治、醫院背景...">
+            <button class="btn" id="exportCsvBtn">匯出 CSV</button>
+            <button class="btn save-as" id="saveAsHtmlBtn" title="另存為新的調整後 HTML 檔">另存新檔</button>
+            <button class="btn" id="exportHtmlBtn">下載 HTML</button>
+            <button class="btn no-print" onclick="window.print()">列印單頁</button>
+          </div>
+        </div>
+        <div class="meta-bar">
+          <span id="resultCount">顯示 50 / 50 家（名單中｜OR）</span>
+          <span class="save-badge" id="saveStatus">已啟用本機自動儲存（刪除／排序會自動記憶）</span>
+        </div>
+      </section>
     </div>
-  </header>
-  <main>
-    <div class="count" id="count"></div>
-    <div class="table-wrap"><table>
-      <thead><tr><th>#</th><th>診所名稱</th><th>區域</th><th>電話</th><th>網址</th><th>主攻核心項目</th><th>外泌體／再生來源</th><th>主治／團隊</th><th>院長／創辦人</th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table></div>
-    <p><small>資料依提供的附件內容整理；院所資訊及醫療服務請以診所官方公告為準。</small></p>
+
+    <section class="table-panel" id="tableWrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="no-print"><input type="checkbox" id="checkAll" title="全選/取消全選"></th>
+            <th class="no-print">排序</th>
+            <th>
+              <span class="th-clinic">
+                <span>診所名稱</span>
+                <button type="button" class="clinic-dd-btn no-print" id="clinicDdBtn" title="選擇／勾選 50 家診所">▾</button>
+              </span>
+            </th>
+            <th>具備關鍵字（BD 順序）</th><th>BD權重</th><th>區域</th><th>電話</th><th>網址</th><th>主攻核心項目</th><th>外泌體／再生來源</th>
+            <th>主治／團隊</th><th>醫院關聯</th><th>院長／創辦人</th>
+          </tr>
+        </thead>
+        <tbody id="clinicBody"></tbody>
+      </table>
+    </section>
   </main>
+
+  <div class="clinic-dd-menu" id="clinicDdMenu" role="menu">
+    <div class="clinic-dd-list" id="clinicDdList"></div>
+    <div class="clinic-dd-footer">
+      <button type="button" class="mini-btn" id="ddClearPickBtn">清除勾選</button>
+      <button type="button" class="mini-btn" id="ddApplyBtn" style="background:#b91c1c;color:#fff;border-color:#b91c1c;">勾選並刪除</button>
+    </div>
+  </div>
+
   <script>
-    const clinics = [
-      [1,"安法診所","台北大安","02-2325-0505","http://www.anfa.com.tw/","抗衰老醫學、基因與荷爾蒙平衡、細胞儲存","自有研發體系（關聯生技）","院內團隊依排班","王桂良","CLEAR"],
-      [2,"聖諦亞健康管理診所","台北大安","02-2781-8886","https://santea-clinic.com","健康管理規劃、預防醫學與抗衰保養","訊聯外泌體認證","體系主治／顧問群","薛博仁","CLEAR"],
-      [3,"台北菁英診所（再生醫療）","台北內湖","02-8791-7515","https://www.eliteclinic.com.tw/tw/","骨科增生療法（PRP/PLT）、軟組織修復","自體 PRP/外泌體導向","尤稚凱、洪辰宇、蕭博隆","依院內公告","CLEAR"],
-      [4,"美無極慕康診所","台北內湖","02-8792-6690","https://tw-eternellejeunesse.com/","自律神經、生髮育髮、抗衰美學","訊聯＋海昌 MGRs 雙軌","院內團隊待確認","依門診表排班","CLEAR"],
-      [5,"瑞柏再生診所","台北大安","02-2703-0163","https://rainbowbiotech.com.tw/","EECP 微循環、血管與長者機能評估","關聯生技體系","松柏／再生醫師群","蘇宗柏","CLEAR"],
-      [6,"原蘊醫學診所","台北士林","02-2883-1188","https://renaissanceclinic.com.tw/","功能醫學、亞健康預防與抗衰修復","訊聯外泌體認證","楊士豪等協同醫師","孫克嘉","CLEAR"],
-      [7,"索南婦產科診所暨抗衰老中心","新北三重","02-8972-8986","https://www.sonaexo.com/","荷爾蒙與更年期調理、外泌體再生、血液淨化","訊聯＋植物源雙軌","索南多杰、張漢東","依登記公告","CLEAR"],
-      [8,"蒔光再生診所","台北中山","02-2568-1351","https://timelessclinic.com.tw/","長壽醫學、外泌體屏障修護、電波緊緻","韓國植物源＋自有肌泌","謝其修、江明傑、郭家鳴","依公告","CLEAR"],
-      [9,"光妍時尚診所","台北大安","官網洽詢","https://www.emed.tw/products/3/1","抗衰老療程、幹細胞外泌體與神經再生","曾揭露訊聯 ExoCake","院內團隊待確認","依門診表排班","CLEAR"],
-      [10,"吾青診所（i5inity）","台北大安","02-2731-3999","https://i5inity.clinic/","跨專科健康老化、功能醫學、再生修復","官網未揭露特定品牌","院內團隊待確認","跨專科領軍","UNDISCLOSED"],
-      [11,"美亞健康長壽診所","台北內湖","02-2796-0588","https://meiya-health.com/","骨科轉型健康長壽、關節退化再生","自體／外泌體諮詢（品牌未揭露）","戴念梓（教授／主治）","戴念國","UNDISCLOSED"],
-      [12,"群英醫學","台北大安","官網洽詢","https://www.drchicing.com.tw/news-3.html","外泌體與再生醫學抗老方案","官網未揭露特定品牌","院內團隊待確認","依門診表排班","UNDISCLOSED"],
-      [13,"治玉皮膚美學診所","台北文山","02-8663-1064","https://www.cureskin-clinic.com/","皮膚專科、外泌體養膚、電音波與生髮","官網未揭露特定品牌","皮膚專科醫師","依門診表排班","UNDISCLOSED"],
-      [14,"承芯耳鼻喉科診所","台北大安","官網洽詢","http://chelsyent.com.tw/service04.html","外泌體皮膚護理、健髮與抗衰","官網未揭露特定品牌","耳鼻喉科醫師","依門診表排班","UNDISCLOSED"],
-      [15,"EXOVISA beauty 微生物外泌體","台北大安","02-2755-2755","https://exovisa.tw/","微生物外泌體保養與肌膚修護","微生物外泌體路線","品牌通路窗口","非醫療院所","CLEAR"],
-      [16,"Celltweet 思爾萃外泌體","台北內湖","02-2798-0153","https://shop.poctbio.com/categories/celltweet","外泌體保養與抗老修護","品牌外泌體路線","品牌通路窗口","非醫療院所","CLEAR"],
-      [17,"沐拾診所","台北大安","02-2771-2661","https://www.movesmartclinic.com/","骨科復健、關節退化再生注射與健康管理","PRP 增生注射為主","骨科復健團隊","依門診表排班","NONE"],
-      [18,"潤生復健科診所","新北三重","02-2883-2790","http://painsavior.tw/","復健疼痛老化管理、PRP/自體脂肪注射","PRP/自體脂肪為主","復健科主治群","王竣平","NONE"],
-      [19,"CELL PLUS 再生診所","台北大安","02-2322-2735","https://www.facebook.com/Dr.Dingyinhuang/","功能醫學、代謝減重與自然再生","官網未揭露特定品牌","自然再生醫師群","黃鼎殷","UNDISCLOSED"],
-      [20,"賽奧再生診所","台北內湖","02-2659-9659","https://ma.olc.tw/institution/3501114846/","內科園區再生醫學與抗衰老門診","官網未揭露","院內團隊待確認","依門診表排班","UNDISCLOSED"],
-      [21,"立澄診所","台北大安","02-2740-8768","http://regenclinictw.com/","超音波導引再生注射、PRP 增生療法","PRP 增生注射為主","再生注射醫師群","依門診表排班","NONE"],
-      [22,"健立診所","台北松山","02-7746-8189","https://www.regentaiwan.com/","骨科疼痛、PRFM/PRF 關節與逆齡","PRFM/PRF 為主","骨科／疼痛醫師群","依門診表排班","NONE"],
-      [23,"佑達骨科診所（南京院區）","台北松山","02-2545-7958","https://udrbone-main.blogspot.com/p/blog-page.html","骨密 DEXA、增生注射、PRP/羊膜再生","PRP/羊膜為主","骨科專科醫師群","依門診表排班","NONE"],
-      [24,"台北宏康復健專科診所","台北大安","02-2755-0134","http://www.crclinic072.com/","PRP 增生療法、肌腱鈣化抽吸與復健","PRP 增生為主","復健專科醫師群","依門診表排班","NONE"],
-      [25,"沛康診所","台北松山","02-8770-5556","https://www.peikangclinic.com.tw/","骨科神經內科、rTMS、睡眠與 PRP 增生","PRP 增生為主","骨科／神經內科醫師","依門診表排班","NONE"],
-      [26,"何琨棟醫師 - PRP 增生療法","台北松山","02-2528-9018","https://draiden.org/","超音波導引 PRP 增生與疼痛修復","PRP 增生為主","何琨棟","何琨棟","NONE"],
-      [27,"生昇診所","台北松山","02-2528-9018","https://www.shenshenrehab.com.tw/","超音波導引增生療法與 PRP 注射","PRP 增生為主","復健科醫師群","依門診表排班","NONE"],
-      [28,"Bone Joy 慈民骨科診所","台北大安","02-2706-9888","http://line.me/ti/p/@bpw8845w","全能骨科、生物力學校準、再生醫學","骨科再生為主","骨科專科醫師群","依門診表排班","NONE"],
-      [29,"紫陽診所","台北內湖","02-2798-8118","http://www.purplesuntw.com/","預約制再生注射、肌腱韌帶修復","肌腱韌帶再生為主","再生注射醫師群","依門診表排班","NONE"],
-      [30,"瀚仕診所","台北中山","02-8501-2298","https://www.drofm.com/","功能醫學檢測、發炎評估、營養處方","未主打外泌體","功能醫學醫師群","依門診表排班","NONE"],
-      [31,"芮森醫學診所","台北內湖","02-2791-0577","https://www.rsh-care.com/","預防醫學、體力恢復、免疫調養","官網未揭露特定品牌","預防醫學醫師群","依門診表排班","UNDISCLOSED"],
-      [32,"海亞大健康管理診所","台北大安","02-2731-5777","https://page.line.me/tuc4826d","大健康管理、ILIB 靜脈雷射、電音波","官網未揭露特定品牌","院內團隊待確認","依門診表排班","UNDISCLOSED"],
-      [33,"鴻林診所","台北士林","02-2882-0437","https://clinic-tw.tw/02-28820437/","靜脈雷射、高劑量點滴、過敏原檢測","官網未揭露特定品牌","院內團隊待確認","依門診表排班","UNDISCLOSED"],
-      [34,"樂奕診所 Le clinic","台北大安","02-8773-3339","https://www.le-clinic.com/","自律神經、睡眠、荷爾蒙與營養素調理","官網未揭露特定品牌","身心／營養醫師群","依門診表排班","UNDISCLOSED"],
-      [35,"米緹診所","台北北投","02-2821-8387","https://www.wellnessbank.net/","神經內科退化預防、功能醫學、減重","官網未揭露特定品牌","神經內科醫師群","依門診表排班","UNDISCLOSED"],
-      [36,"DR.LOBSANG洛桑醫學診所","台北中山","02-8501-2812","https://hocom.tw/web/home/index?key=3525091083","預防醫學、慢性調理與日常抗衰","官網未揭露特定品牌","院內醫師群","洛桑加參","UNDISCLOSED"],
-      [37,"LUVA 抗衰美學診所","台北大安","02-2704-0520","https://www.luvaclinic.com/","四層抗衰模型、心血管與體重管理","官網未揭露特定品牌","院內團隊待確認","依門診表排班","UNDISCLOSED"],
-      [38,"美好健康診所","台北中正","02-2393-3316","http://mayhowhealth.com/","精準檢測、分子點滴、血淨與高壓氧","官網未揭露特定品牌","預防醫學醫師群","依門診表排班","UNDISCLOSED"],
-      [39,"雅禾診所","台北信義","02-2727-3838","https://www.ya-ho.com/","腸漏症、益生菌、慢性病與代謝管理","官網未揭露特定品牌","功能醫學醫師群","依門診表排班","UNDISCLOSED"],
-      [40,"和幼診所","新北中和","02-2222-2228","https://heyou.tw/","慢性病照護、醫學減重與營養點滴","官網未揭露特定品牌","家醫／慢性病醫師群","依門診表排班","UNDISCLOSED"],
-      [41,"丰耀診所","台北大安","02-8771-3668","https://fengyaoclinic.com/","索拉電波、臉部輪廓管理、煥膚","官網未揭露特定品牌","醫美專科醫師群","依門診表排班","UNDISCLOSED"],
-      [42,"光鄰皮膚科診所","台北松山","02-3765-1265","https://luminearskin.com/","皮膚專科疾病與醫學美容抗老規劃","官網未揭露特定品牌","皮膚專科醫師群","依門診表排班","UNDISCLOSED"],
-      [43,"李士虹皮膚科診所暨醫美微整中心","台北松山","02-2545-4546","https://skin88.com.tw/","皮膚專科、痘疤修復、電音波與膠原","官網未揭露特定品牌","皮膚專科醫師群","李士虹","UNDISCLOSED"],
-      [44,"后界診所","新北板橋","02-2953-3699","https://queenworld.com.tw/","靜脈雷射、醫學減重、音波與生髮","官網未揭露特定品牌","醫美／家醫醫師群","依門診表排班","UNDISCLOSED"],
-      [45,"賦真妍皮膚專科診所","台北中山","02-2777-1589","https://www.belleesseclinic.com/","矽谷電波、皮秒去斑、煥膚與微整","官網未揭露特定品牌","皮膚專科醫師群","依門診表排班","UNDISCLOSED"],
-      [46,"雅苑明萃醫美診所","台北信義","02-2345-0888","https://skindrwei.com/","皮膚專科抗老、微整與皮秒修復","官網未揭露特定品牌","皮膚專科醫師群","依門診表排班","UNDISCLOSED"],
-      [47,"適健復健科診所","台北大安","官網洽詢","https://www.scrc.com.tw/","成人兒童復健、疼痛治療、PRP 增生","邊緣再生（復健為主）","復健專科醫師群","依門診表排班","NONE"],
-      [48,"內湖力康復健科診所","台北內湖","官網洽詢","https://ma.olc.tw/","傳統復健、徒手與關節注射","復健為主","復健專科醫師群","依門診表排班","NONE"],
-      [49,"杏仁復健科診所","台北信義","官網洽詢","https://ma.olc.tw/","超音波檢查、復健與自費物理治療","復健為主","復健專科醫師群","依門診表排班","NONE"],
-      [50,"悠適復健科診所 松山院","台北松山","官網洽詢","https://ma.olc.tw/","復健、PRP 與葡萄糖療法","PRP 為主","復健專科醫師群","依門診表排班","NONE"]
+    const STORAGE_KEY = "drsignal_clinics_50_v1";
+    const SNAPSHOT_LOCKED = false;
+    const INITIAL_CLINICS = [
+      { id:1, deleted:false, name:"安法診所", director:"王桂良", doctors:"院內團隊依排班", hospLinked:true, hospNote:"公開資歷含長庚醫院體系背景（小兒外科／外科主任脈絡）", kw:{exo:true,reg:true,age:true,sub:true}, region:"台北大安", city:"台北", phone:"02-2325-0505", url:"http://www.anfa.com.tw/", urlLabel:"anfa.com.tw", focus:"抗衰老醫學、基因與荷爾蒙平衡、細胞儲存", exoStatus:"CLEAR", exo:"自有研發體系（關聯生技）" },
+      { id:2, deleted:false, name:"聖諦亞健康管理診所", director:"薛博仁", doctors:"體系主治／顧問群", hospLinked:false, hospNote:"待核實院外醫院兼任或轉介", kw:{exo:true,reg:true,age:true,sub:true}, region:"台北大安", city:"台北", phone:"02-2781-8886", url:"https://santea-clinic.com", urlLabel:"santea-clinic.com", focus:"健康管理規劃、預防醫學與抗衰保養", exoStatus:"CLEAR", exo:"訊聯外泌體認證" },
+      { id:3, deleted:false, name:"台北菁英診所（再生醫療）", director:"依院內公告", doctors:"尤稚凱、洪辰宇、蕭博隆", hospLinked:true, hospNote:"增生／超音波講師群常與醫院骨科復健有學術或轉介交集", kw:{exo:true,reg:true,age:true,sub:true}, region:"台北內湖", city:"台北", phone:"02-8791-7515", url:"https://www.eliteclinic.com.tw/tw/", urlLabel:"eliteclinic.com.tw", focus:"骨科增生療法（PRP/PLT）、軟組織修復", exoStatus:"CLEAR", exo:"自體 PRP/外泌體導向" },
+      { id:4, deleted:false, name:"美無極慕康診所", director:"依門診表排班", doctors:"院內團隊待確認", hospLinked:false, hospNote:"待核實", kw:{exo:true,reg:true,age:true,sub:true}, region:"台北內湖", city:"台北", phone:"02-8792-6690", url:"https://tw-eternellejeunesse.com/", urlLabel:"tw-eternellejeunesse.com", focus:"自律神經、生髮育髮、抗衰美學", exoStatus:"CLEAR", exo:"訊聯＋海昌 MGRs 雙軌" },
+      { id:5, deleted:false, name:"瑞柏再生診所", director:"蘇宗柏", doctors:"松柏／再生醫師群", hospLinked:true, hospNote:"關聯松柏醫療體系，醫療圈常與台大體系脈絡關聯", kw:{exo:true,reg:true,age:true,sub:true}, region:"台北大安", city:"台北", phone:"02-2703-0163", url:"https://rainbowbiotech.com.tw/", urlLabel:"rainbowbiotech.com.tw", focus:"EECP 微循環、血管與長者機能評估", exoStatus:"CLEAR", exo:"關聯生技體系" },
+      { id:6, deleted:false, name:"原蘊醫學診所", director:"孫克嘉", doctors:"楊士豪等協同醫師", hospLinked:true, hospNote:"整合預防與再生定位，需確認院外合作醫院名單", kw:{exo:true,reg:true,age:true,sub:true}, region:"台北士林", city:"台北", phone:"02-2883-1188", url:"https://renaissanceclinic.com.tw/", urlLabel:"renaissanceclinic.com.tw", focus:"功能醫學、亞健康預防與抗衰修復", exoStatus:"CLEAR", exo:"訊聯外泌體認證" },
+      { id:7, deleted:false, name:"索南婦產科診所暨抗衰老中心", director:"依登記公告", doctors:"索南多杰、張漢東", hospLinked:true, hospNote:"婦產專科底蘊，具醫院婦產／生殖共照與轉介空間", kw:{exo:true,reg:true,age:true,sub:true}, region:"新北三重", city:"新北", phone:"02-8972-8986", url:"https://www.sonaexo.com/", urlLabel:"sonaexo.com", focus:"荷爾蒙與更年期調理、外泌體再生、血液淨化", exoStatus:"CLEAR", exo:"訊聯＋植物源雙軌" },
+      { id:8, deleted:false, name:"蒔光再生診所", director:"依公告", doctors:"謝其修、江明傑、郭家鳴", hospLinked:false, hospNote:"待核實", kw:{exo:true,reg:true,age:true,sub:false}, region:"台北中山", city:"台北", phone:"02-2568-1351", url:"https://timelessclinic.com.tw/", urlLabel:"timelessclinic.com.tw", focus:"長壽醫學、外泌體屏障修護、電波緊緻", exoStatus:"CLEAR", exo:"韓國植物源＋自有肌泌" },
+      { id:9, deleted:false, name:"光妍時尚診所", director:"依門診表排班", doctors:"院內團隊待確認", hospLinked:false, hospNote:"待核實", kw:{exo:true,reg:true,age:true,sub:false}, region:"台北大安", city:"台北", phone:"官網洽詢", url:"https://www.emed.tw/products/3/1", urlLabel:"emed.tw", focus:"抗衰老療程、幹細胞外泌體與神經再生", exoStatus:"CLEAR", exo:"曾揭露訊聯 ExoCake" },
+      { id:10, deleted:false, name:"吾青診所（i5inity）", director:"跨專科領軍", doctors:"院內團隊待確認", hospLinked:false, hospNote:"待核實", kw:{exo:true,reg:true,age:true,sub:true}, region:"台北大安", city:"台北", phone:"02-2731-3999", url:"https://i5inity.clinic/", urlLabel:"i5inity.clinic", focus:"跨專科健康老化、功能醫學、再生修復", exoStatus:"UNDISCLOSED", exo:"官網未揭露特定品牌" },
+      { id:11, deleted:false, name:"美亞健康長壽診所", director:"戴念國", doctors:"戴念梓（教授／主治）", hospLinked:true, hospNote:"具醫院骨科／綜合醫院主治或曾任職脈絡（敏盛／榮總／聯醫檢索）", kw:{exo:true,reg:true,age:true,sub:true}, region:"台北內湖", city:"台北", phone:"02-2796-0588", url:"https://meiya-health.com/", urlLabel:"meiya-health.com", focus:"骨科轉型健康長壽、關節退化再生", exoStatus:"UNDISCLOSED", exo:"自體/外泌體諮詢（品牌未揭露）" },
+      { id:12, deleted:false, name:"群英醫學", director:"依門診表排班", doctors:"院內團隊待確認", hospLinked:false, hospNote:"待核實", kw:{exo:true,reg:true,age:true,sub:false}, region:"台北大安", city:"台北", phone:"官網洽詢", url:"https://www.drchicing.com.tw/news-3.html", urlLabel:"drchicing.com.tw", focus:"外泌體與再生醫學抗老方案", exoStatus:"UNDISCLOSED", exo:"官網未揭露特定品牌" },
+      { id:13, deleted:false, name:"治玉皮膚美學診所", director:"依門診表排班", doctors:"皮膚專科醫師", hospLinked:false, hospNote:"待核實", kw:{exo:true,reg:false,age:true,sub:false}, region:"台北文山", city:"台北", phone:"02-8663-1064", url:"https://www.cureskin-clinic.com/", urlLabel:"cureskin-clinic.com", focus:"皮膚專科、外泌體養膚、電音波與生髮", exoStatus:"UNDISCLOSED", exo:"官網未揭露特定品牌" },
+      { id:14, deleted:false, name:"承芯耳鼻喉科診所", director:"依門診表排班", doctors:"耳鼻喉科醫師", hospLinked:false, hospNote:"待核實", kw:{exo:true,reg:false,age:true,sub:false}, region:"台北大安", city:"台北", phone:"官網洽詢", url:"http://chelsyent.com.tw/service04.html", urlLabel:"chelsyent.com.tw", focus:"外泌體皮膚護理、健髮與抗衰", exoStatus:"UNDISCLOSED", exo:"官網未揭露特定品牌" },
+      { id:15, deleted:false, name:"EXOVISA beauty 微生物外泌體", director:"非醫療院所", doctors:"品牌通路窗口", hospLinked:false, hospNote:"非診所", kw:{exo:true,reg:false,age:true,sub:false}, region:"台北大安", city:"台北", phone:"02-2755-2755", url:"https://exovisa.tw/", urlLabel:"exovisa.tw", focus:"微生物外泌體保養與肌膚修護", exoStatus:"CLEAR", exo:"微生物外泌體路線" },
+      { id:16, deleted:false, name:"Celltweet 思爾萃外泌體", director:"非醫療院所", doctors:"品牌通路窗口", hospLinked:false, hospNote:"非診所", kw:{exo:true,reg:false,age:true,sub:false}, region:"台北內湖", city:"台北", phone:"02-2798-0153", url:"https://shop.poctbio.com/categories/celltweet", urlLabel:"shop.poctbio.com", focus:"外泌體保養與抗老修護", exoStatus:"CLEAR", exo:"品牌外泌體路線" },
+      { id:17, deleted:false, name:"沐拾診所", director:"依門診表排班", doctors:"骨科復健團隊", hospLinked:true, hospNote:"骨科復健專科群，需逐一核對兼任醫院", kw:{exo:false,reg:true,age:true,sub:true}, region:"台北大安", city:"台北", phone:"02-2771-2661", url:"https://www.movesmartclinic.com/", urlLabel:"movesmartclinic.com", focus:"骨科復健、關節退化再生注射與健康管理", exoStatus:"NONE", exo:"PRP 增生注射為主" },
+      { id:18, deleted:false, name:"潤生復健科診所", director:"王竣平", doctors:"復健科主治群", hospLinked:true, hospNote:"復健專科院所，需核對現職醫院關聯", kw:{exo:false,reg:true,age:true,sub:true}, region:"新北三重", city:"新北", phone:"02-2883-2790", url:"http://painsavior.tw/", urlLabel:"painsavior.tw", focus:"復健疼痛老化管理、PRP/自體脂肪注射", exoStatus:"NONE", exo:"PRP/自體脂肪為主" },
+      { id:19, deleted:false, name:"CELL PLUS 再生診所", director:"黃鼎殷", doctors:"自然再生醫師群", hospLinked:false, hospNote:"待核實", kw:{exo:false,reg:true,age:true,sub:true}, region:"台北大安", city:"台北", phone:"02-2322-2735", url:"https://www.facebook.com/Dr.Dingyinhuang/", urlLabel:"官方粉專", focus:"功能醫學、代謝減重與自然再生", exoStatus:"UNDISCLOSED", exo:"官網未揭露特定品牌" },
+      { id:20, deleted:false, name:"賽奧再生診所", director:"依門診表排班", doctors:"院內團隊待確認", hospLinked:false, hospNote:"待核實", kw:{exo:false,reg:true,age:true,sub:false}, region:"台北內湖", city:"台北", phone:"02-2659-9659", url:"https://ma.olc.tw/institution/3501114846/", urlLabel:"醫事登記頁", focus:"內科園區再生醫學與抗衰老門診", exoStatus:"UNDISCLOSED", exo:"官網未揭露" },
+      { id:21, deleted:false, name:"立澄診所", director:"依門診表排班", doctors:"再生注射醫師群", hospLinked:true, hospNote:"疼痛與增生專科，需核對醫院背景", kw:{exo:false,reg:true,age:true,sub:false}, region:"台北大安", city:"台北", phone:"02-2740-8768", url:"http://regenclinictw.com/", urlLabel:"regenclinictw.com", focus:"超音波導引再生注射、PRP 增生療法", exoStatus:"NONE", exo:"PRP 增生注射為主" },
+      { id:22, deleted:false, name:"健立診所", director:"依門診表排班", doctors:"骨科／疼痛醫師群", hospLinked:true, hospNote:"骨科疼痛與 PRFM 路線，需核對醫院背景", kw:{exo:false,reg:true,age:true,sub:false}, region:"台北松山", city:"台北", phone:"02-7746-8189", url:"https://www.regentaiwan.com/", urlLabel:"regentaiwan.com", focus:"骨科疼痛、PRFM/PRF 關節與逆齡", exoStatus:"NONE", exo:"PRFM/PRF 為主" },
+      { id:23, deleted:false, name:"佑達骨科診所（南京院區）", director:"依門診表排班", doctors:"骨科專科醫師群", hospLinked:true, hospNote:"骨科專科群，需核對兼任／轉診醫院", kw:{exo:false,reg:true,age:true,sub:false}, region:"台北松山", city:"台北", phone:"02-2545-7958", url:"https://udrbone-main.blogspot.com/p/blog-page.html", urlLabel:"udrbone-main.blogspot.com", focus:"骨密 DEXA、增生注射、PRP/羊膜再生", exoStatus:"NONE", exo:"PRP/羊膜為主" },
+      { id:24, deleted:false, name:"台北宏康復健專科診所", director:"依門診表排班", doctors:"復健專科醫師群", hospLinked:true, hospNote:"復健專科群，需核對醫院背景", kw:{exo:false,reg:true,age:false,sub:false}, region:"台北大安", city:"台北", phone:"02-2755-0134", url:"http://www.crclinic072.com/", urlLabel:"crclinic072.com", focus:"PRP 增生療法、肌腱鈣化抽吸與復健", exoStatus:"NONE", exo:"PRP 增生為主" },
+      { id:25, deleted:false, name:"沛康診所", director:"依門診表排班", doctors:"骨科／神經內科醫師", hospLinked:true, hospNote:"骨科與神經內科雙專科，醫院背景比例高", kw:{exo:false,reg:true,age:false,sub:true}, region:"台北松山", city:"台北", phone:"02-8770-5556", url:"https://www.peikangclinic.com.tw/", urlLabel:"peikangclinic.com.tw", focus:"骨科神經內科、rTMS、睡眠與 PRP 增生", exoStatus:"NONE", exo:"PRP 增生為主" },
+      { id:26, deleted:false, name:"何琨棟醫師 - PRP 增生療法", director:"何琨棟", doctors:"何琨棟", hospLinked:true, hospNote:"增生專科醫師，需核對醫院兼任", kw:{exo:false,reg:true,age:false,sub:false}, region:"台北松山", city:"台北", phone:"02-2528-9018", url:"https://draiden.org/", urlLabel:"draiden.org", focus:"超音波導引 PRP 增生與疼痛修復", exoStatus:"NONE", exo:"PRP 增生為主" },
+      { id:27, deleted:false, name:"生昇診所", director:"依門診表排班", doctors:"復健科醫師群", hospLinked:true, hospNote:"復健專科群，需核對醫院背景", kw:{exo:false,reg:true,age:false,sub:false}, region:"台北松山", city:"台北", phone:"02-2528-9018", url:"https://www.shenshenrehab.com.tw/", urlLabel:"shenshenrehab.com.tw", focus:"超音波導引增生療法與 PRP 注射", exoStatus:"NONE", exo:"PRP 增生為主" },
+      { id:28, deleted:false, name:"Bone Joy 慈民骨科診所", director:"依門診表排班", doctors:"骨科專科醫師群", hospLinked:true, hospNote:"骨科專科群，需核對醫院背景", kw:{exo:false,reg:true,age:false,sub:false}, region:"台北大安", city:"台北", phone:"02-2706-9888", url:"http://line.me/ti/p/@bpw8845w", urlLabel:"LINE 官方", focus:"全能骨科、生物力學校準、再生醫學", exoStatus:"NONE", exo:"骨科再生為主" },
+      { id:29, deleted:false, name:"紫陽診所", director:"依門診表排班", doctors:"再生注射醫師群", hospLinked:true, hospNote:"再生注射專科，需核對醫院背景", kw:{exo:false,reg:true,age:false,sub:false}, region:"台北內湖", city:"台北", phone:"02-2798-8118", url:"http://www.purplesuntw.com/", urlLabel:"purplesuntw.com", focus:"預約制再生注射、肌腱韌帶修復", exoStatus:"NONE", exo:"肌腱韌帶再生為主" },
+      { id:30, deleted:false, name:"瀚仕診所", director:"依門診表排班", doctors:"功能醫學醫師群", hospLinked:false, hospNote:"待核實", kw:{exo:false,reg:false,age:true,sub:true}, region:"台北中山", city:"台北", phone:"02-8501-2298", url:"https://www.drofm.com/", urlLabel:"drofm.com", focus:"功能醫學檢測、發炎評估、營養處方", exoStatus:"NONE", exo:"未主打外泌體" },
+      { id:31, deleted:false, name:"芮森醫學診所", director:"依門診表排班", doctors:"預防醫學醫師群", hospLinked:false, hospNote:"待核實", kw:{exo:false,reg:false,age:true,sub:true}, region:"台北內湖", city:"台北", phone:"02-2791-0577", url:"https://www.rsh-care.com/", urlLabel:"rsh-care.com", focus:"預防醫學、體力恢復、免疫調養", exoStatus:"UNDISCLOSED", exo:"官網未揭露特定品牌" },
+      { id:32, deleted:false, name:"海亞大健康管理診所", director:"依門診表排班", doctors:"院內團隊待確認", hospLinked:false, hospNote:"待核實", kw:{exo:false,reg:false,age:true,sub:true}, region:"台北大安", city:"台北", phone:"02-2731-5777", url:"https://page.line.me/tuc4826d", urlLabel:"LINE 官方帳號", focus:"大健康管理、ILIB 靜脈雷射、電音波", exoStatus:"UNDISCLOSED", exo:"官網未揭露特定品牌" },
+      { id:33, deleted:false, name:"鴻林診所", director:"依門診表排班", doctors:"院內團隊待確認", hospLinked:false, hospNote:"待核實", kw:{exo:false,reg:false,age:true,sub:true}, region:"台北士林", city:"台北", phone:"02-2882-0437", url:"https://clinic-tw.tw/02-28820437/", urlLabel:"醫事預約頁", focus:"靜脈雷射、高劑量點滴、過敏原檢測", exoStatus:"UNDISCLOSED", exo:"官網未揭露特定品牌" },
+      { id:34, deleted:false, name:"樂奕診所 Le clinic", director:"依門診表排班", doctors:"身心／營養醫師群", hospLinked:false, hospNote:"待核實", kw:{exo:false,reg:false,age:true,sub:true}, region:"台北大安", city:"台北", phone:"02-8773-3339", url:"https://www.le-clinic.com/", urlLabel:"le-clinic.com", focus:"自律神經、睡眠、荷爾蒙與營養素調理", exoStatus:"UNDISCLOSED", exo:"官網未揭露特定品牌" },
+      { id:35, deleted:false, name:"米緹診所", director:"依門診表排班", doctors:"神經內科醫師群", hospLinked:true, hospNote:"神經內科專科，需核對醫院兼任", kw:{exo:false,reg:false,age:true,sub:true}, region:"台北北投", city:"台北", phone:"02-2821-8387", url:"https://www.wellnessbank.net/", urlLabel:"wellnessbank.net", focus:"神經內科退化預防、功能醫學、減重", exoStatus:"UNDISCLOSED", exo:"官網未揭露特定品牌" },
+      { id:36, deleted:false, name:"DR.LOBSANG洛桑醫學診所", director:"洛桑加參", doctors:"院內醫師群", hospLinked:false, hospNote:"待核實", kw:{exo:false,reg:false,age:true,sub:true}, region:"台北中山", city:"台北", phone:"02-8501-2812", url:"https://hocom.tw/web/home/index?key=3525091083", urlLabel:"官方預約頁", focus:"預防醫學、慢性調理與日常抗衰", exoStatus:"UNDISCLOSED", exo:"官網未揭露特定品牌" },
+      { id:37, deleted:false, name:"LUVA 抗衰美學診所", director:"依門診表排班", doctors:"院內團隊待確認", hospLinked:false, hospNote:"待核實", kw:{exo:false,reg:false,age:true,sub:true}, region:"台北大安", city:"台北", phone:"02-2704-0520", url:"https://www.luvaclinic.com/", urlLabel:"luvaclinic.com", focus:"四層抗衰模型、心血管與體重管理", exoStatus:"UNDISCLOSED", exo:"官網未揭露特定品牌" },
+      { id:38, deleted:false, name:"美好健康診所", director:"依門診表排班", doctors:"預防醫學醫師群", hospLinked:false, hospNote:"待核實", kw:{exo:false,reg:false,age:true,sub:true}, region:"台北中正", city:"台北", phone:"02-2393-3316", url:"http://mayhowhealth.com/", urlLabel:"mayhowhealth.com", focus:"精準檢測、分子點滴、血淨與高壓氧", exoStatus:"UNDISCLOSED", exo:"官網未揭露特定品牌" },
+      { id:39, deleted:false, name:"雅禾診所", director:"依門診表排班", doctors:"功能醫學醫師群", hospLinked:false, hospNote:"待核實", kw:{exo:false,reg:false,age:false,sub:true}, region:"台北信義", city:"台北", phone:"02-2727-3838", url:"https://www.ya-ho.com/", urlLabel:"ya-ho.com", focus:"腸漏症、益生菌、慢性病與代謝管理", exoStatus:"UNDISCLOSED", exo:"官網未揭露特定品牌" },
+      { id:40, deleted:false, name:"和幼診所", director:"依門診表排班", doctors:"家醫／慢性病醫師群", hospLinked:false, hospNote:"待核實", kw:{exo:false,reg:false,age:false,sub:true}, region:"新北中和", city:"新北", phone:"02-2222-2228", url:"https://heyou.tw/", urlLabel:"heyou.tw", focus:"慢性病照護、醫學減重與營養點滴", exoStatus:"UNDISCLOSED", exo:"官網未揭露特定品牌" },
+      { id:41, deleted:false, name:"丰耀診所", director:"依門診表排班", doctors:"醫美專科醫師群", hospLinked:false, hospNote:"待核實", kw:{exo:false,reg:false,age:true,sub:false}, region:"台北大安", city:"台北", phone:"02-8771-3668", url:"https://fengyaoclinic.com/", urlLabel:"fengyaoclinic.com", focus:"索拉電波、臉部輪廓管理、煥膚", exoStatus:"UNDISCLOSED", exo:"官網未揭露特定品牌" },
+      { id:42, deleted:false, name:"光鄰皮膚科診所", director:"依門診表排班", doctors:"皮膚專科醫師群", hospLinked:false, hospNote:"待核實", kw:{exo:false,reg:false,age:true,sub:false}, region:"台北松山", city:"台北", phone:"02-3765-1265", url:"https://luminearskin.com/", urlLabel:"luminearskin.com", focus:"皮膚專科疾病與醫學美容抗老規劃", exoStatus:"UNDISCLOSED", exo:"官網未揭露特定品牌" },
+      { id:43, deleted:false, name:"李士虹皮膚科診所暨醫美微整中心", director:"李士虹", doctors:"皮膚專科醫師群", hospLinked:false, hospNote:"待核實", kw:{exo:false,reg:false,age:true,sub:false}, region:"台北松山", city:"台北", phone:"02-2545-4546", url:"https://skin88.com.tw/", urlLabel:"skin88.com.tw", focus:"皮膚專科、痘疤修復、電音波與膠原", exoStatus:"UNDISCLOSED", exo:"官網未揭露特定品牌" },
+      { id:44, deleted:false, name:"后界診所", director:"依門診表排班", doctors:"醫美／家醫醫師群", hospLinked:false, hospNote:"待核實", kw:{exo:false,reg:false,age:true,sub:false}, region:"新北板橋", city:"新北", phone:"02-2953-3699", url:"https://queenworld.com.tw/", urlLabel:"queenworld.com.tw", focus:"靜脈雷射、醫學減重、音波與生髮", exoStatus:"UNDISCLOSED", exo:"官網未揭露特定品牌" },
+      { id:45, deleted:false, name:"賦真妍皮膚專科診所", director:"依門診表排班", doctors:"皮膚專科醫師群", hospLinked:false, hospNote:"待核實", kw:{exo:false,reg:false,age:true,sub:false}, region:"台北中山", city:"台北", phone:"02-2777-1589", url:"https://www.belleesseclinic.com/", urlLabel:"belleesseclinic.com", focus:"矽谷電波、皮秒去斑、煥膚與微整", exoStatus:"UNDISCLOSED", exo:"官網未揭露特定品牌" },
+      { id:46, deleted:false, name:"雅苑明萃醫美診所", director:"依門診表排班", doctors:"皮膚專科醫師群", hospLinked:false, hospNote:"待核實", kw:{exo:false,reg:false,age:true,sub:false}, region:"台北信義", city:"台北", phone:"02-2345-0888", url:"https://skindrwei.com/", urlLabel:"skindrwei.com", focus:"皮膚專科抗老、微整與皮秒修復", exoStatus:"UNDISCLOSED", exo:"官網未揭露特定品牌" },
+      { id:47, deleted:false, name:"適健復健科診所", director:"依門診表排班", doctors:"復健專科醫師群", hospLinked:true, hospNote:"復健專科院所，需核對醫院背景", kw:{exo:false,reg:true,age:false,sub:false}, region:"台北大安", city:"台北", phone:"官網洽詢", url:"https://www.scrc.com.tw/", urlLabel:"scrc.com.tw", focus:"成人兒童復健、疼痛治療、PRP 增生", exoStatus:"NONE", exo:"邊緣再生（復健為主）" },
+      { id:48, deleted:false, name:"內湖力康復健科診所", director:"依門診表排班", doctors:"復健專科醫師群", hospLinked:true, hospNote:"復健專科院所，需核對醫院背景", kw:{exo:false,reg:true,age:false,sub:false}, region:"台北內湖", city:"台北", phone:"官網洽詢", url:"https://ma.olc.tw/", urlLabel:"醫事登記頁", focus:"傳統復健、徒手與關節注射", exoStatus:"NONE", exo:"復健為主" },
+      { id:49, deleted:false, name:"杏仁復健科診所", director:"依門診表排班", doctors:"復健專科醫師群", hospLinked:true, hospNote:"復健專科院所，需核對醫院背景", kw:{exo:false,reg:true,age:false,sub:false}, region:"台北信義", city:"台北", phone:"官網洽詢", url:"https://ma.olc.tw/", urlLabel:"醫事登記頁", focus:"超音波檢查、復健與自費物理治療", exoStatus:"NONE", exo:"復健為主" },
+      { id:50, deleted:false, name:"悠適復健科診所 松山院", director:"依門診表排班", doctors:"復健專科醫師群", hospLinked:true, hospNote:"復健專科院所，需核對醫院背景", kw:{exo:false,reg:true,age:false,sub:false}, region:"台北松山", city:"台北", phone:"官網洽詢", url:"https://ma.olc.tw/", urlLabel:"醫事登記頁", focus:"復健、PRP 與葡萄糖療法", exoStatus:"NONE", exo:"PRP 為主" }
     ];
-    const search = document.querySelector("#search"), city = document.querySelector("#city"), status = document.querySelector("#status");
-    function render() {
-      const q = search.value.trim().toLocaleLowerCase();
-      const filtered = clinics.filter(c => (!q || c.join(" ").toLocaleLowerCase().includes(q)) &&
-        (!city.value || c[2].startsWith(city.value)) && (!status.value || c[9] === status.value));
-      document.querySelector("#count").textContent = `顯示 ${filtered.length} / ${clinics.length} 家`;
-      document.querySelector("#rows").innerHTML = filtered.map(c => `<tr><td>${c[0]}</td><td><strong>${c[1]}</strong></td><td>${c[2]}</td><td>${c[3]}</td><td><a href="${c[4]}" target="_blank" rel="noopener noreferrer">${new URL(c[4]).hostname}</a></td><td>${c[5]}</td><td><span class="status">${c[6]}</span></td><td>${c[7]}</td><td>${c[8]}</td></tr>`).join("");
+
+    function loadSavedClinics() {
+      if (SNAPSHOT_LOCKED) return JSON.parse(JSON.stringify(INITIAL_CLINICS));
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(INITIAL_CLINICS));
+        const saved = JSON.parse(raw);
+        if (!Array.isArray(saved) || saved.length === 0) return JSON.parse(JSON.stringify(INITIAL_CLINICS));
+        const map = new Map(INITIAL_CLINICS.map(c => [c.id, c]));
+        const ordered = [];
+        for (const s of saved) {
+          const base = map.get(s.id);
+          if (base) {
+            ordered.push({ ...base, deleted: Boolean(s.deleted) });
+            map.delete(s.id);
+          }
+        }
+        for (const rem of map.values()) ordered.push({ ...rem });
+        return ordered;
+      } catch {
+        return JSON.parse(JSON.stringify(INITIAL_CLINICS));
+      }
     }
-    [search, city, status].forEach(el => el.addEventListener(el === search ? "input" : "change", render));
+
+    function saveClinics(reasonText) {
+      try {
+        const payload = clinics.map(c => ({ id: c.id, deleted: Boolean(c.deleted) }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        const now = new Date().toLocaleTimeString("zh-Hant", { hour12: false });
+        if (saveStatusEl) saveStatusEl.textContent = `${reasonText || "已自動儲存"}（${now}）`;
+      } catch {
+        if (saveStatusEl) saveStatusEl.textContent = "無法寫入本機儲存（請改用另存新檔保存）";
+      }
+    }
+
+    let clinics = loadSavedClinics();
+    let logicMode = "OR";
+    let viewMode = "ACTIVE";
+    let collapsedTo10 = false;
+    let draggedId = null;
+    let selectedIds = new Set();
+    let pickedId = null;
+
+    const stickyTop = document.getElementById("stickyTop");
+    const topTitleBtn = document.getElementById("topTitleBtn");
+    const saveStatusEl = document.getElementById("saveStatus");
+    const chkExo = document.getElementById("chkExo");
+    const chkReg = document.getElementById("chkReg");
+    const chkAge = document.getElementById("chkAge");
+    const chkSub = document.getElementById("chkSub");
+    const btnOr = document.getElementById("btnOr");
+    const btnAnd = document.getElementById("btnAnd");
+    const viewActiveBtn = document.getElementById("viewActiveBtn");
+    const viewDeletedBtn = document.getElementById("viewDeletedBtn");
+    const bulkDelBtn = document.getElementById("bulkDelBtn");
+    const toggleCollapseBtn = document.getElementById("toggleCollapseBtn");
+    const hospEl = document.getElementById("hospFilter");
+    const regionEl = document.getElementById("regionFilter");
+    const exoEl = document.getElementById("exoFilter");
+    const searchEl = document.getElementById("searchInput");
+    const checkAllEl = document.getElementById("checkAll");
+    const clinicDdBtn = document.getElementById("clinicDdBtn");
+    const clinicDdMenu = document.getElementById("clinicDdMenu");
+    const clinicDdList = document.getElementById("clinicDdList");
+    const bodyEl = document.getElementById("clinicBody");
+    const countEl = document.getElementById("resultCount");
+
+    function syncStickyHeight() {
+      if (!stickyTop) return;
+      const h = Math.round(stickyTop.getBoundingClientRect().height);
+      document.documentElement.style.setProperty("--sticky-h", `${h}px`);
+    }
+    window.addEventListener("resize", syncStickyHeight);
+
+    function scrollToTopHome() {
+      pickedId = null;
+      clinicDdMenu.classList.remove("open");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      render();
+    }
+    topTitleBtn.addEventListener("click", scrollToTopHome);
+
+    function bdScore(c) {
+      const score =
+        (c.kw.exo ? 3.5 : 0) +
+        (c.kw.reg ? 2.6 : 0) +
+        (c.kw.age ? 1.7 : 0) +
+        (c.kw.sub ? 0.9 : 0) +
+        (c.exoStatus === "CLEAR" ? 1.3 : 0);
+      return Math.min(10, Number(score.toFixed(1)));
+    }
+    function exoClass(status) {
+      return status === "CLEAR" ? "exo-clear" : status === "NONE" ? "exo-none" : "exo-undisclosed";
+    }
+    function filteredList() {
+      const q = searchEl.value.trim().toLowerCase();
+      const h = hospEl.value;
+      const r = regionEl.value;
+      const e = exoEl.value;
+      const selected = [];
+      if (chkExo.checked) selected.push("exo");
+      if (chkReg.checked) selected.push("reg");
+      if (chkAge.checked) selected.push("age");
+      if (chkSub.checked) selected.push("sub");
+
+      return clinics.filter(c => {
+        if (viewMode === "ACTIVE" && c.deleted) return false;
+        if (viewMode === "DELETED" && !c.deleted) return false;
+        if (selected.length > 0) {
+          if (logicMode === "OR" && !selected.some(k => c.kw[k])) return false;
+          if (logicMode === "AND" && !selected.every(k => c.kw[k])) return false;
+        }
+        if (h === "YES" && !c.hospLinked) return false;
+        if (h === "NO" && c.hospLinked) return false;
+        if (r !== "ALL" && c.city !== r) return false;
+        if (e !== "ALL" && c.exoStatus !== e) return false;
+        if (q) {
+          const hay = `${c.name} ${c.director} ${c.doctors} ${c.hospNote} ${c.region} ${c.phone} ${c.focus} ${c.exo}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+    function updateTabCounts() {
+      const activeN = clinics.filter(c => !c.deleted).length;
+      const deletedN = clinics.filter(c => c.deleted).length;
+      document.getElementById("activeCount").textContent = activeN;
+      document.getElementById("deletedCount").textContent = deletedN;
+      viewActiveBtn.classList.toggle("active-view", viewMode === "ACTIVE");
+      viewDeletedBtn.classList.toggle("active-view", viewMode === "DELETED");
+      bulkDelBtn.textContent = viewMode === "ACTIVE" ? "刪除勾選" : "復歸勾選";
+      document.getElementById("ddApplyBtn").textContent = viewMode === "ACTIVE" ? "勾選並刪除" : "勾選並復歸";
+    }
+    function renderDropdownList() {
+      const pool = clinics.filter(c => viewMode === "ACTIVE" ? !c.deleted : c.deleted);
+      clinicDdList.innerHTML = pool.map(c => `
+        <div class="clinic-dd-item">
+          <label>
+            <input type="checkbox" class="dd-chk" data-id="${c.id}" ${selectedIds.has(c.id) ? "checked" : ""}>
+            <span>${c.name}</span>
+          </label>
+          <button type="button" class="mini-btn" onclick="jumpClinic(${c.id})">定位</button>
+        </div>
+      `).join("");
+      clinicDdList.querySelectorAll(".dd-chk").forEach(chk => {
+        chk.addEventListener("change", () => {
+          const id = Number(chk.dataset.id);
+          if (chk.checked) selectedIds.add(id); else selectedIds.delete(id);
+          render();
+        });
+      });
+    }
+    function render() {
+      updateTabCounts();
+      const matched = filteredList();
+      let rows = collapsedTo10 ? matched.slice(0, 10) : matched;
+      if (pickedId !== null) {
+        const pickedItem = matched.find(c => c.id === pickedId);
+        if (pickedItem && !rows.some(r => r.id === pickedId)) {
+          rows = [pickedItem, ...rows];
+        }
+      }
+      toggleCollapseBtn.textContent = collapsedTo10 ? `展開全部 (${matched.length})` : "收合至前 10 家";
+      countEl.textContent = `顯示 ${rows.length} / ${matched.length} 家（${viewMode === "ACTIVE" ? "名單中" : "已刪除"}｜${logicMode}｜已勾選 ${selectedIds.size}）`;
+
+      const visibleIds = rows.map(r => r.id);
+      checkAllEl.checked = visibleIds.length > 0 && visibleIds.every(id => selectedIds.has(id));
+
+      bodyEl.innerHTML = rows.map((c, idx) => `
+        <tr id="row-${c.id}" class="${c.id === pickedId ? "picked" : ""}" draggable="${viewMode === "ACTIVE" ? "true" : "false"}" data-id="${c.id}">
+          <td class="no-print"><input type="checkbox" class="row-chk" data-id="${c.id}" ${selectedIds.has(c.id) ? "checked" : ""}></td>
+          <td class="no-print">
+            <div class="order-btns">
+              ${viewMode === "ACTIVE"
+                ? `<span class="drag-handle">⋮⋮</span><button class="mini-btn" onclick="moveItem(${c.id}, -1)">↑</button><button class="mini-btn" onclick="moveItem(${c.id}, 1)">↓</button>`
+                : `<button class="mini-btn" onclick="toggleDelete(${c.id}, false)">復歸</button>`}
+              <span style="font-size:10px;color:#64748b;">#${idx + 1}</span>
+            </div>
+          </td>
+          <td><strong>${c.name}</strong></td>
+          <td>
+            <div class="kw-pills">
+              <span class="pill ${c.kw.exo ? "pill-exo" : "pill-off"}">${c.kw.exo ? "✓ 外泌體" : "外泌體"}</span>
+              <span class="pill ${c.kw.reg ? "pill-reg" : "pill-off"}">${c.kw.reg ? "✓ 再生" : "再生"}</span>
+              <span class="pill ${c.kw.age ? "pill-age" : "pill-off"}">${c.kw.age ? "✓ 抗老" : "抗老"}</span>
+              <span class="pill ${c.kw.sub ? "pill-sub" : "pill-off"}">${c.kw.sub ? "✓ 亞健康" : "亞健康"}</span>
+            </div>
+          </td>
+          <td><span class="score-chip">${bdScore(c).toFixed(1)}</span></td>
+          <td>${c.region}</td>
+          <td>${c.phone}</td>
+          <td><a href="${c.url}" target="_blank" rel="noopener noreferrer">${c.urlLabel}</a></td>
+          <td>${c.focus}</td>
+          <td><span class="${exoClass(c.exoStatus)}">${c.exo}</span></td>
+          <td class="team-cell">${c.doctors}</td>
+          <td>
+            <span class="${c.hospLinked ? "hosp-yes" : "hosp-no"}">${c.hospLinked ? "有醫院關聯" : "未見明確"}</span>
+            <span class="hosp-note">${c.hospNote || ""}</span>
+          </td>
+          <td class="doc-cell">${c.director}</td>
+        </tr>
+      `).join("");
+
+      bodyEl.querySelectorAll(".row-chk").forEach(chk => {
+        chk.addEventListener("change", () => {
+          const id = Number(chk.dataset.id);
+          if (chk.checked) selectedIds.add(id); else selectedIds.delete(id);
+          render();
+        });
+      });
+      renderDropdownList();
+      if (viewMode === "ACTIVE") bindDragEvents();
+      syncStickyHeight();
+    }
+
+    clinicDdBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const rect = clinicDdBtn.getBoundingClientRect();
+      clinicDdMenu.style.top = `${rect.bottom + 4}px`;
+      clinicDdMenu.style.left = `${Math.min(rect.left, window.innerWidth - 296)}px`;
+      clinicDdMenu.classList.toggle("open");
+      renderDropdownList();
+    });
+    document.addEventListener("click", (e) => {
+      if (!clinicDdMenu.contains(e.target) && e.target !== clinicDdBtn) {
+        clinicDdMenu.classList.remove("open");
+      }
+    });
+    document.getElementById("ddClearPickBtn").addEventListener("click", () => {
+      selectedIds.clear();
+      render();
+    });
+    document.getElementById("ddApplyBtn").addEventListener("click", () => {
+      if (selectedIds.size === 0) return;
+      const targetDel = viewMode === "ACTIVE";
+      clinics.forEach(c => { if (selectedIds.has(c.id)) c.deleted = targetDel; });
+      if (targetDel && pickedId !== null && selectedIds.has(pickedId)) pickedId = null;
+      selectedIds.clear();
+      clinicDdMenu.classList.remove("open");
+      saveClinics(targetDel ? "已刪除並儲存記憶" : "已復歸並儲存記憶");
+      render();
+    });
+    window.jumpClinic = function(id) {
+      pickedId = Number(id);
+      clinicDdMenu.classList.remove("open");
+      render();
+      const el = document.getElementById(`row-${pickedId}`);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    function bindDragEvents() {
+      const trs = bodyEl.querySelectorAll("tr[draggable='true']");
+      trs.forEach(tr => {
+        tr.addEventListener("dragstart", () => { draggedId = Number(tr.dataset.id); tr.style.opacity = "0.5"; });
+        tr.addEventListener("dragend", () => { draggedId = null; tr.style.opacity = ""; trs.forEach(x => x.classList.remove("drag-over")); });
+        tr.addEventListener("dragover", e => { e.preventDefault(); tr.classList.add("drag-over"); });
+        tr.addEventListener("dragleave", () => tr.classList.remove("drag-over"));
+        tr.addEventListener("drop", e => {
+          e.preventDefault();
+          const targetId = Number(tr.dataset.id);
+          const fromIdx = clinics.findIndex(c => c.id === draggedId);
+          const toIdx = clinics.findIndex(c => c.id === targetId);
+          if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) return;
+          const [moved] = clinics.splice(fromIdx, 1);
+          clinics.splice(toIdx, 0, moved);
+          saveClinics("已儲存新順序");
+          render();
+        });
+      });
+    }
+    window.moveItem = function(id, delta) {
+      const idx = clinics.findIndex(c => c.id === id);
+      const next = idx + delta;
+      if (idx < 0 || next < 0 || next >= clinics.length) return;
+      const [moved] = clinics.splice(idx, 1);
+      clinics.splice(next, 0, moved);
+      saveClinics("已儲存新順序");
+      render();
+    };
+    window.toggleDelete = function(id, delState) {
+      const item = clinics.find(c => c.id === id);
+      if (!item) return;
+      item.deleted = delState;
+      selectedIds.delete(id);
+      if (pickedId === id) pickedId = null;
+      saveClinics(delState ? "已刪除並儲存記憶" : "已復歸並儲存記憶");
+      render();
+    };
+    checkAllEl.addEventListener("change", () => {
+      const matched = filteredList();
+      const rows = collapsedTo10 ? matched.slice(0, 10) : matched;
+      rows.forEach(r => { if (checkAllEl.checked) selectedIds.add(r.id); else selectedIds.delete(r.id); });
+      render();
+    });
+    bulkDelBtn.addEventListener("click", () => {
+      if (selectedIds.size === 0) return;
+      const targetDel = viewMode === "ACTIVE";
+      clinics.forEach(c => { if (selectedIds.has(c.id)) c.deleted = targetDel; });
+      if (targetDel && pickedId !== null && selectedIds.has(pickedId)) pickedId = null;
+      selectedIds.clear();
+      saveClinics(targetDel ? "已刪除並儲存記憶" : "已復歸並儲存記憶");
+      render();
+    });
+    document.getElementById("restoreAllBtn").addEventListener("click", () => {
+      clinics.forEach(c => { c.deleted = false; });
+      selectedIds.clear();
+      saveClinics("已全部復歸並儲存記憶");
+      render();
+    });
+    document.getElementById("clearStorageBtn").addEventListener("click", () => {
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      clinics = JSON.parse(JSON.stringify(INITIAL_CLINICS));
+      selectedIds.clear();
+      pickedId = null;
+      viewMode = "ACTIVE";
+      if (saveStatusEl) saveStatusEl.textContent = "已清除記憶並還原預設 50 家";
+      render();
+    });
+    viewActiveBtn.addEventListener("click", () => { viewMode = "ACTIVE"; pickedId = null; selectedIds.clear(); render(); });
+    viewDeletedBtn.addEventListener("click", () => { viewMode = "DELETED"; pickedId = null; selectedIds.clear(); render(); });
+    document.getElementById("sortBdBtn").addEventListener("click", () => { clinics.sort((a, b) => bdScore(b) - bdScore(a) || a.id - b.id); saveClinics("已儲存 BD 排序"); render(); });
+    document.getElementById("resetOrderBtn").addEventListener("click", () => { clinics.sort((a, b) => a.id - b.id); saveClinics("已儲存原編號排序"); render(); });
+    toggleCollapseBtn.addEventListener("click", () => { collapsedTo10 = !collapsedTo10; render(); });
+    btnOr.addEventListener("click", () => { logicMode = "OR"; btnOr.classList.add("active"); btnAnd.classList.remove("active"); render(); });
+    btnAnd.addEventListener("click", () => { logicMode = "AND"; btnAnd.classList.add("active"); btnOr.classList.remove("active"); render(); });
+    [chkExo, chkReg, chkAge, chkSub, hospEl, regionEl, exoEl].forEach(el => el.addEventListener("change", render));
+    searchEl.addEventListener("input", render);
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const matched = filteredList();
+      const rows = collapsedTo10 ? matched.slice(0, 10) : matched;
+      const header = ["順序","狀態","診所名稱","外泌體","再生","抗老","亞健康","BD權重(10分制)","區域","電話","網址","主攻項目","來源","主治團隊","醫院關聯","醫院背景說明","院長創辦人"];
+      const csv = [header, ...rows.map((c, i) => [i+1, c.deleted?"已刪除":"名單中", c.name, c.kw.exo?"Y":"N", c.kw.reg?"Y":"N", c.kw.age?"Y":"N", c.kw.sub?"Y":"N", bdScore(c).toFixed(1), c.region, c.phone, c.url, c.focus, c.exo, c.doctors, c.hospLinked?"Y":"N", c.hospNote||"", c.director])]
+        .map(line => line.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = viewMode === "DELETED" ? "雙北_已刪除診所.csv" : (collapsedTo10 ? "雙北_前10家_BD矩陣_精簡欄.csv" : "雙北_50家_BD矩陣_精簡欄.csv");
+      a.click();
+    });
+
+    function buildSnapshotHtml(lockSnapshot) {
+      const clone = document.documentElement.cloneNode(true);
+      const bodyClone = clone.querySelector("#clinicBody");
+      if (bodyClone) bodyClone.innerHTML = "";
+      const ddListClone = clone.querySelector("#clinicDdList");
+      if (ddListClone) ddListClone.innerHTML = "";
+      const script = clone.querySelector("script");
+      if (script) {
+        script.textContent = script.textContent
+          .replace(/const SNAPSHOT_LOCKED = (true|false);/, `const SNAPSHOT_LOCKED = ${lockSnapshot ? "true" : "false"};`)
+          .replace(/const INITIAL_CLINICS = \[[\s\S]*?\];/, `const INITIAL_CLINICS = ${JSON.stringify(clinics, null, 2)};`);
+      }
+      return "<!DOCTYPE html>\n" + clone.outerHTML;
+    }
+
+    document.getElementById("saveAsHtmlBtn").addEventListener("click", () => {
+      const activeN = clinics.filter(c => !c.deleted).length;
+      const d = new Date();
+      const stamp = `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`;
+      const defaultName = `雙北_非連鎖診所_已調整_${activeN}家_${stamp}.html`;
+      const inputName = prompt("請輸入另存新檔的 HTML 檔名：", defaultName);
+      if (inputName === null) return;
+      const cleanName = (inputName.trim() || defaultName).replace(/\.html?$/i, "") + ".html";
+      const html = buildSnapshotHtml(true);
+      const blob = new Blob([html], { type: "text/html;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = cleanName;
+      a.click();
+      if (saveStatusEl) saveStatusEl.textContent = `已另存新檔：${cleanName}`;
+    });
+
+    document.getElementById("exportHtmlBtn").addEventListener("click", () => {
+      const html = buildSnapshotHtml(false);
+      const blob = new Blob([html], { type: "text/html;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "雙北_50家_非連鎖診所_BD矩陣_精簡欄.html";
+      a.click();
+    });
     render();
   </script>
 </body>
 </html>
+
+
