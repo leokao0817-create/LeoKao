@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>雙北 50 家非連鎖診所</title>
+  <style>
+    :root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;color:#0f172a;background:#f4f6f9}
+    *{box-sizing:border-box}body{margin:0;font-size:14px}header{position:sticky;top:0;background:#f4f6f9;padding:16px;z-index:2}
+    h1{font-size:21px;margin:0 0 12px}.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:white;border:1px solid #e2e8f0;border-radius:10px;padding:12px}
+    input,select,button{font:inherit;padding:7px 10px;border:1px solid #cbd5e1;border-radius:7px;background:white}input[type=search]{min-width:min(300px,100%)}
+    main{padding:0 16px 32px}.count{color:#475569;margin:10px 0}.table-wrap{overflow:auto;background:white;border:1px solid #e2e8f0;border-radius:10px}
+    table{width:100%;border-collapse:collapse;min-width:1050px;font-size:13px}th,td{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid #e2e8f0}
+    th{position:sticky;top:121px;background:#f8fafc;white-space:nowrap}a{color:#0369a1}small{color:#64748b}.status{display:inline-block;padding:2px 7px;border-radius:99px;background:#f0fdfa;color:#0f766e}
+    @media(max-width:700px){header{padding:12px}main{padding:0 10px 24px}th{top:160px}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>雙北 50 家非連鎖診所</h1>
+    <div class="controls">
+      <input id="search" type="search" placeholder="搜尋診所、醫師、地區、療程…">
+      <select id="city"><option value="">全部區域</option><option>台北</option><option>新北</option></select>
+      <select id="status"><option value="">全部外泌體來源</option><option value="CLEAR">明確來源／認證／自研</option><option value="UNDISCLOSED">官網未揭露品牌</option><option value="NONE">非外泌體主打／PRP 為主</option></select>
+    </div>
+  </header>
+  <main>
+    <div class="count" id="count"></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>診所名稱</th><th>區域</th><th>電話</th><th>網址</th><th>主攻核心項目</th><th>外泌體／再生來源</th><th>主治／團隊</th><th>院長／創辦人</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <p><small>資料依提供的附件內容整理；院所資訊及醫療服務請以診所官方公告為準。</small></p>
+  </main>
+  <script>
+    const clinics = [
+      [1,"安法診所","台北大安","02-2325-0505","http://www.anfa.com.tw/","抗衰老醫學、基因與荷爾蒙平衡、細胞儲存","自有研發體系（關聯生技）","院內團隊依排班","王桂良","CLEAR"],
+      [2,"聖諦亞健康管理診所","台北大安","02-2781-8886","https://santea-clinic.com","健康管理規劃、預防醫學與抗衰保養","訊聯外泌體認證","體系主治／顧問群","薛博仁","CLEAR"],
+      [3,"台北菁英診所（再生醫療）","台北內湖","02-8791-7515","https://www.eliteclinic.com.tw/tw/","骨科增生療法（PRP/PLT）、軟組織修復","自體 PRP/外泌體導向","尤稚凱、洪辰宇、蕭博隆","依院內公告","CLEAR"],
+      [4,"美無極慕康診所","台北內湖","02-8792-6690","https://tw-eternellejeunesse.com/","自律神經、生髮育髮、抗衰美學","訊聯＋海昌 MGRs 雙軌","院內團隊待確認","依門診表排班","CLEAR"],
+      [5,"瑞柏再生診所","台北大安","02-2703-0163","https://rainbowbiotech.com.tw/","EECP 微循環、血管與長者機能評估","關聯生技體系","松柏／再生醫師群","蘇宗柏","CLEAR"],
+      [6,"原蘊醫學診所","台北士林","02-2883-1188","https://renaissanceclinic.com.tw/","功能醫學、亞健康預防與抗衰修復","訊聯外泌體認證","楊士豪等協同醫師","孫克嘉","CLEAR"],
+      [7,"索南婦產科診所暨抗衰老中心","新北三重","02-8972-8986","https://www.sonaexo.com/","荷爾蒙與更年期調理、外泌體再生、血液淨化","訊聯＋植物源雙軌","索南多杰、張漢東","依登記公告","CLEAR"],
+      [8,"蒔光再生診所","台北中山","02-2568-1351","https://timelessclinic.com.tw/","長壽醫學、外泌體屏障修護、電波緊緻","韓國植物源＋自有肌泌","謝其修、江明傑、郭家鳴","依公告","CLEAR"],
+      [9,"光妍時尚診所","台北大安","官網洽詢","https://www.emed.tw/products/3/1","抗衰老療程、幹細胞外泌體與神經再生","曾揭露訊聯 ExoCake","院內團隊待確認","依門診表排班","CLEAR"],
+      [10,"吾青診所（i5inity）","台北大安","02-2731-3999","https://i5inity.clinic/","跨專科健康老化、功能醫學、再生修復","官網未揭露特定品牌","院內團隊待確認","跨專科領軍","UNDISCLOSED"],
+      [11,"美亞健康長壽診所","台北內湖","02-2796-0588","https://meiya-health.com/","骨科轉型健康長壽、關節退化再生","自體／外泌體諮詢（品牌未揭露）","戴念梓（教授／主治）","戴念國","UNDISCLOSED"],
+      [12,"群英醫學","台北大安","官網洽詢","https://www.drchicing.com.tw/news-3.html","外泌體與再生醫學抗老方案","官網未揭露特定品牌","院內團隊待確認","依門診表排班","UNDISCLOSED"],
+      [13,"治玉皮膚美學診所","台北文山","02-8663-1064","https://www.cureskin-clinic.com/","皮膚專科、外泌體養膚、電音波與生髮","官網未揭露特定品牌","皮膚專科醫師","依門診表排班","UNDISCLOSED"],
+      [14,"承芯耳鼻喉科診所","台北大安","官網洽詢","http://chelsyent.com.tw/service04.html","外泌體皮膚護理、健髮與抗衰","官網未揭露特定品牌","耳鼻喉科醫師","依門診表排班","UNDISCLOSED"],
+      [15,"EXOVISA beauty 微生物外泌體","台北大安","02-2755-2755","https://exovisa.tw/","微生物外泌體保養與肌膚修護","微生物外泌體路線","品牌通路窗口","非醫療院所","CLEAR"],
+      [16,"Celltweet 思爾萃外泌體","台北內湖","02-2798-0153","https://shop.poctbio.com/categories/celltweet","外泌體保養與抗老修護","品牌外泌體路線","品牌通路窗口","非醫療院所","CLEAR"],
+      [17,"沐拾診所","台北大安","02-2771-2661","https://www.movesmartclinic.com/","骨科復健、關節退化再生注射與健康管理","PRP 增生注射為主","骨科復健團隊","依門診表排班","NONE"],
+      [18,"潤生復健科診所","新北三重","02-2883-2790","http://painsavior.tw/","復健疼痛老化管理、PRP/自體脂肪注射","PRP/自體脂肪為主","復健科主治群","王竣平","NONE"],
+      [19,"CELL PLUS 再生診所","台北大安","02-2322-2735","https://www.facebook.com/Dr.Dingyinhuang/","功能醫學、代謝減重與自然再生","官網未揭露特定品牌","自然再生醫師群","黃鼎殷","UNDISCLOSED"],
+      [20,"賽奧再生診所","台北內湖","02-2659-9659","https://ma.olc.tw/institution/3501114846/","內科園區再生醫學與抗衰老門診","官網未揭露","院內團隊待確認","依門診表排班","UNDISCLOSED"],
+      [21,"立澄診所","台北大安","02-2740-8768","http://regenclinictw.com/","超音波導引再生注射、PRP 增生療法","PRP 增生注射為主","再生注射醫師群","依門診表排班","NONE"],
+      [22,"健立診所","台北松山","02-7746-8189","https://www.regentaiwan.com/","骨科疼痛、PRFM/PRF 關節與逆齡","PRFM/PRF 為主","骨科／疼痛醫師群","依門診表排班","NONE"],
+      [23,"佑達骨科診所（南京院區）","台北松山","02-2545-7958","https://udrbone-main.blogspot.com/p/blog-page.html","骨密 DEXA、增生注射、PRP/羊膜再生","PRP/羊膜為主","骨科專科醫師群","依門診表排班","NONE"],
+      [24,"台北宏康復健專科診所","台北大安","02-2755-0134","http://www.crclinic072.com/","PRP 增生療法、肌腱鈣化抽吸與復健","PRP 增生為主","復健專科醫師群","依門診表排班","NONE"],
+      [25,"沛康診所","台北松山","02-8770-5556","https://www.peikangclinic.com.tw/","骨科神經內科、rTMS、睡眠與 PRP 增生","PRP 增生為主","骨科／神經內科醫師","依門診表排班","NONE"],
+      [26,"何琨棟醫師 - PRP 增生療法","台北松山","02-2528-9018","https://draiden.org/","超音波導引 PRP 增生與疼痛修復","PRP 增生為主","何琨棟","何琨棟","NONE"],
+      [27,"生昇診所","台北松山","02-2528-9018","https://www.shenshenrehab.com.tw/","超音波導引增生療法與 PRP 注射","PRP 增生為主","復健科醫師群","依門診表排班","NONE"],
+      [28,"Bone Joy 慈民骨科診所","台北大安","02-2706-9888","http://line.me/ti/p/@bpw8845w","全能骨科、生物力學校準、再生醫學","骨科再生為主","骨科專科醫師群","依門診表排班","NONE"],
+      [29,"紫陽診所","台北內湖","02-2798-8118","http://www.purplesuntw.com/","預約制再生注射、肌腱韌帶修復","肌腱韌帶再生為主","再生注射醫師群","依門診表排班","NONE"],
+      [30,"瀚仕診所","台北中山","02-8501-2298","https://www.drofm.com/","功能醫學檢測、發炎評估、營養處方","未主打外泌體","功能醫學醫師群","依門診表排班","NONE"],
+      [31,"芮森醫學診所","台北內湖","02-2791-0577","https://www.rsh-care.com/","預防醫學、體力恢復、免疫調養","官網未揭露特定品牌","預防醫學醫師群","依門診表排班","UNDISCLOSED"],
+      [32,"海亞大健康管理診所","台北大安","02-2731-5777","https://page.line.me/tuc4826d","大健康管理、ILIB 靜脈雷射、電音波","官網未揭露特定品牌","院內團隊待確認","依門診表排班","UNDISCLOSED"],
+      [33,"鴻林診所","台北士林","02-2882-0437","https://clinic-tw.tw/02-28820437/","靜脈雷射、高劑量點滴、過敏原檢測","官網未揭露特定品牌","院內團隊待確認","依門診表排班","UNDISCLOSED"],
+      [34,"樂奕診所 Le clinic","台北大安","02-8773-3339","https://www.le-clinic.com/","自律神經、睡眠、荷爾蒙與營養素調理","官網未揭露特定品牌","身心／營養醫師群","依門診表排班","UNDISCLOSED"],
+      [35,"米緹診所","台北北投","02-2821-8387","https://www.wellnessbank.net/","神經內科退化預防、功能醫學、減重","官網未揭露特定品牌","神經內科醫師群","依門診表排班","UNDISCLOSED"],
+      [36,"DR.LOBSANG洛桑醫學診所","台北中山","02-8501-2812","https://hocom.tw/web/home/index?key=3525091083","預防醫學、慢性調理與日常抗衰","官網未揭露特定品牌","院內醫師群","洛桑加參","UNDISCLOSED"],
+      [37,"LUVA 抗衰美學診所","台北大安","02-2704-0520","https://www.luvaclinic.com/","四層抗衰模型、心血管與體重管理","官網未揭露特定品牌","院內團隊待確認","依門診表排班","UNDISCLOSED"],
+      [38,"美好健康診所","台北中正","02-2393-3316","http://mayhowhealth.com/","精準檢測、分子點滴、血淨與高壓氧","官網未揭露特定品牌","預防醫學醫師群","依門診表排班","UNDISCLOSED"],
+      [39,"雅禾診所","台北信義","02-2727-3838","https://www.ya-ho.com/","腸漏症、益生菌、慢性病與代謝管理","官網未揭露特定品牌","功能醫學醫師群","依門診表排班","UNDISCLOSED"],
+      [40,"和幼診所","新北中和","02-2222-2228","https://heyou.tw/","慢性病照護、醫學減重與營養點滴","官網未揭露特定品牌","家醫／慢性病醫師群","依門診表排班","UNDISCLOSED"],
+      [41,"丰耀診所","台北大安","02-8771-3668","https://fengyaoclinic.com/","索拉電波、臉部輪廓管理、煥膚","官網未揭露特定品牌","醫美專科醫師群","依門診表排班","UNDISCLOSED"],
+      [42,"光鄰皮膚科診所","台北松山","02-3765-1265","https://luminearskin.com/","皮膚專科疾病與醫學美容抗老規劃","官網未揭露特定品牌","皮膚專科醫師群","依門診表排班","UNDISCLOSED"],
+      [43,"李士虹皮膚科診所暨醫美微整中心","台北松山","02-2545-4546","https://skin88.com.tw/","皮膚專科、痘疤修復、電音波與膠原","官網未揭露特定品牌","皮膚專科醫師群","李士虹","UNDISCLOSED"],
+      [44,"后界診所","新北板橋","02-2953-3699","https://queenworld.com.tw/","靜脈雷射、醫學減重、音波與生髮","官網未揭露特定品牌","醫美／家醫醫師群","依門診表排班","UNDISCLOSED"],
+      [45,"賦真妍皮膚專科診所","台北中山","02-2777-1589","https://www.belleesseclinic.com/","矽谷電波、皮秒去斑、煥膚與微整","官網未揭露特定品牌","皮膚專科醫師群","依門診表排班","UNDISCLOSED"],
+      [46,"雅苑明萃醫美診所","台北信義","02-2345-0888","https://skindrwei.com/","皮膚專科抗老、微整與皮秒修復","官網未揭露特定品牌","皮膚專科醫師群","依門診表排班","UNDISCLOSED"],
+      [47,"適健復健科診所","台北大安","官網洽詢","https://www.scrc.com.tw/","成人兒童復健、疼痛治療、PRP 增生","邊緣再生（復健為主）","復健專科醫師群","依門診表排班","NONE"],
+      [48,"內湖力康復健科診所","台北內湖","官網洽詢","https://ma.olc.tw/","傳統復健、徒手與關節注射","復健為主","復健專科醫師群","依門診表排班","NONE"],
+      [49,"杏仁復健科診所","台北信義","官網洽詢","https://ma.olc.tw/","超音波檢查、復健與自費物理治療","復健為主","復健專科醫師群","依門診表排班","NONE"],
+      [50,"悠適復健科診所 松山院","台北松山","官網洽詢","https://ma.olc.tw/","復健、PRP 與葡萄糖療法","PRP 為主","復健專科醫師群","依門診表排班","NONE"]
+    ];
+    const search = document.querySelector("#search"), city = document.querySelector("#city"), status = document.querySelector("#status");
+    function render() {
+      const q = search.value.trim().toLocaleLowerCase();
+      const filtered = clinics.filter(c => (!q || c.join(" ").toLocaleLowerCase().includes(q)) &&
+        (!city.value || c[2].startsWith(city.value)) && (!status.value || c[9] === status.value));
+      document.querySelector("#count").textContent = `顯示 ${filtered.length} / ${clinics.length} 家`;
+      document.querySelector("#rows").innerHTML = filtered.map(c => `<tr><td>${c[0]}</td><td><strong>${c[1]}</strong></td><td>${c[2]}</td><td>${c[3]}</td><td><a href="${c[4]}" target="_blank" rel="noopener noreferrer">${new URL(c[4]).hostname}</a></td><td>${c[5]}</td><td><span class="status">${c[6]}</span></td><td>${c[7]}</td><td>${c[8]}</td></tr>`).join("");
+    }
+    [search, city, status].forEach(el => el.addEventListener(el === search ? "input" : "change", render));
+    render();
+  </script>
+</body>
+</html>
